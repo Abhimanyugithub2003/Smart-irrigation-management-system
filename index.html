@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soil Moisture Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        :root {
+            --primary-color: #dc3545;
+            --secondary-color: #c82333;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --light-bg: #f8f9fa;
+            --background-color: #fff5f5;
+            --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            background-color: var(--background-color);
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 245, 245, 0.8) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 229, 229, 0.8) 0%, transparent 20%),
+                linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            backdrop-filter: blur(10px);
+            animation: cardEntrance 0.6s ease-out;
+            overflow: hidden;
+        }
+
+        @keyframes cardEntrance {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            border-radius: 12px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(0,0,0,0.1);
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 12px;
+            padding: 15px 35px;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+            position: relative;
+            overflow: hidden;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.4);
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            transition: all 0.4s ease;
+            display: inline-block;
+            background: rgba(220, 53, 69, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: translateY(-5px) rotate(5deg);
+            background: rgba(220, 53, 69, 0.2);
+        }
+
+        .moisture-value {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: valuePulse 2s infinite, glow 2s infinite;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .irrigation-status {
+            padding: 35px;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.4s ease;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            background: white;
+            box-shadow: var(--card-shadow);
+        }
+
+        .status-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+            background: rgba(220, 53, 69, 0.1);
+            padding: 20px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-label {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-description {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            padding: 0 30px;
+            color: #666;
+        }
+
+        .status-recommendation {
+            background: rgba(220, 53, 69, 0.1);
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid rgba(220, 53, 69, 0.2);
+        }
+
+        .plot-container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .plot-container:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .plot-container h5 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            text-align: center;
+        }
+
+        .area-selector {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s ease;
+        }
+
+        .area-selector h4 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .fetch-button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .fetch-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.4);
+        }
+
+        .auto-fill-badge {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--primary-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-left: 10px;
+            border: 1px solid rgba(220, 53, 69, 0.2);
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid rgba(220, 53, 69, 0.1);
+            border-top: 6px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgba(220, 53, 69, 0.2);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .result-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gauge-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .gauge-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .feature-slider {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .feature-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+
+        .feature-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .prediction-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .prediction-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+
+        .area-input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .area-input {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="card animate__animated animate__fadeIn">
+            <div class="card-header">
+                <h2><i class="fas fa-seedling me-2"></i>Irrigation Scheduling</h2>
+                <p class="mb-0">Enter environmental parameters to predict soil moisture levels</p>
+            </div>
+            <div class="card-body">
+                <div class="area-selector">
+                    <h4><i class="fas fa-map-marker-alt me-2"></i>Select Area</h4>
+                    <div class="area-input-group">
+                        <div class="area-input">
+                            <label for="area" class="form-label">Area Name</label>
+                            <select class="form-select" id="area" required>
+                                <option value="">Select Area</option>
+                                <option value="Mumbai">Mumbai</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Bangalore">Bangalore</option>
+                                <option value="Hyderabad">Hyderabad</option>
+                                <option value="Chennai">Chennai</option>
+                                <option value="Kolkata">Kolkata</option>
+                                <option value="Ahmedabad">Ahmedabad</option>
+                                <option value="Pune">Pune</option>
+                                <option value="Jaipur">Jaipur</option>
+                                <option value="Lucknow">Lucknow</option>
+                            </select>
+                        </div>
+                        <div class="area-input">
+                            <label for="region" class="form-label">Region</label>
+                            <select class="form-select" id="region" required>
+                                <option value="">Select Region</option>
+                                <option value="Maharashtra">Maharashtra</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Karnataka">Karnataka</option>
+                                <option value="Telangana">Telangana</option>
+                                <option value="Tamil Nadu">Tamil Nadu</option>
+                                <option value="West Bengal">West Bengal</option>
+                                <option value="Gujarat">Gujarat</option>
+                                <option value="Rajasthan">Rajasthan</option>
+                                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                <option value="Punjab">Punjab</option>
+                            </select>
+                        </div>
+                        <div class="area-input">
+                            <label for="country" class="form-label">Country</label>
+                            <select class="form-select" id="country" required>
+                                <option value="">Select Country</option>
+                                <option value="India">India</option>
+                                <option value="USA">United States</option>
+                                <option value="UK">United Kingdom</option>
+                                <option value="Canada">Canada</option>
+                                <option value="Australia">Australia</option>
+                                <option value="Germany">Germany</option>
+                                <option value="France">France</option>
+                                <option value="Japan">Japan</option>
+                                <option value="China">China</option>
+                                <option value="Brazil">Brazil</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="fetchData" class="fetch-button">
+                        <i class="fas fa-sync-alt me-2"></i>Fetch Environmental Data
+                    </button>
+                </div>
+
+                <form id="predictionForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-thermometer-half"></i>
+                                </div>
+                                <div class="input-group">
+                                    <label for="temperature" class="form-label">
+                                        Temperature (°C)
+                                        <span class="auto-fill-badge">Auto-filled</span>
+                                    </label>
+                                    <input type="range" class="feature-slider" id="temperatureSlider" min="-50" max="50" step="0.1">
+                                    <input type="number" class="form-control" id="temperature" name="temperature" required>
+                                    <div class="input-icon tooltip">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span class="tooltiptext">Current temperature in the selected area</span>
+                                    </div>
+                                    <div class="input-feedback" id="temperature-feedback"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-tint"></i>
+                                </div>
+                                <div class="input-group">
+                                    <label for="humidity" class="form-label">Humidity (%)</label>
+                                    <input type="range" class="feature-slider" id="humiditySlider" min="0" max="100" step="0.1">
+                                    <input type="number" class="form-control" id="humidity" name="humidity" required>
+                                    <div class="input-icon tooltip">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span class="tooltiptext">Enter humidity between 0% and 100%</span>
+                                    </div>
+                                    <div class="input-feedback" id="humidity-feedback"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-cloud-rain"></i>
+                                </div>
+                                <div class="input-group">
+                                    <label for="rainfall" class="form-label">Rainfall (mm)</label>
+                                    <input type="range" class="feature-slider" id="rainfallSlider" min="0" max="1000" step="0.1">
+                                    <input type="number" class="form-control" id="rainfall" name="rainfall" required>
+                                    <div class="input-icon tooltip">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span class="tooltiptext">Enter rainfall in millimeters</span>
+                                    </div>
+                                    <div class="input-feedback" id="rainfall-feedback"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-wind"></i>
+                                </div>
+                                <div class="input-group">
+                                    <label for="wind_speed" class="form-label">Wind Speed (km/h)</label>
+                                    <input type="range" class="feature-slider" id="windSlider" min="0" max="200" step="0.1">
+                                    <input type="number" class="form-control" id="wind_speed" name="wind_speed" required>
+                                    <div class="input-icon tooltip">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span class="tooltiptext">Enter wind speed in kilometers per hour</span>
+                                    </div>
+                                    <div class="input-feedback" id="wind-feedback"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="fas fa-leaf"></i>
+                                </div>
+                                <div class="input-group">
+                                    <label for="organic_matter" class="form-label">Organic Matter (%)</label>
+                                    <input type="range" class="feature-slider" id="organicSlider" min="0" max="100" step="0.1">
+                                    <input type="number" class="form-control" id="organic_matter" name="organic_matter" required>
+                                    <div class="input-icon tooltip">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span class="tooltiptext">Enter organic matter percentage</span>
+                                    </div>
+                                    <div class="input-feedback" id="organic-feedback"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-calculator me-2"></i>Predict Soil Moisture
+                        </button>
+                    </div>
+                </form>
+
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p class="mt-3">Analyzing environmental parameters...</p>
+                </div>
+
+                <div id="predictionResult" class="result-section">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="prediction-card">
+                                <div class="text-center">
+                                    <h4 class="mb-3">Predicted Soil Moisture</h4>
+                                    <div class="moisture-value" id="predictedMoisture"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="prediction-card">
+                                <div class="gauge-container">
+                                    <img id="gaugePlot" alt="Moisture Gauge" class="img-fluid">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="irrigationStatus" class="irrigation-status">
+                        <div class="status-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h4 class="status-label" id="irrigationLabel"></h4>
+                        <p class="status-description" id="irrigationDescription"></p>
+                        <div class="status-timer">
+                            <i class="fas fa-hourglass-half"></i>
+                            <span>Next irrigation window: 12 hours</span>
+                        </div>
+                        <p class="status-recommendation" id="irrigationRecommendation"></p>
+                        <div class="status-actions">
+                            <button class="status-button primary">
+                                <i class="fas fa-calendar-plus me-2"></i>Schedule Irrigation
+                            </button>
+                            <button class="status-button secondary">
+                                <i class="fas fa-info-circle me-2"></i>More Details
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="plot-container">
+                                <h5 class="text-center mb-3">Feature Importance</h5>
+                                <img id="featurePlot" alt="Feature Importance" class="img-fluid">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="plot-container">
+                                <h5 class="text-center mb-3">Historical Trend</h5>
+                                <img id="trendPlot" alt="Historical Trend" class="img-fluid">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="plot-container">
+                        <h5 class="text-center mb-3">Regression Analysis</h5>
+                        <img id="regressionPlot" alt="Regression Analysis" class="img-fluid">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Input validation
+            function validateInput(input, min, max, feedbackId) {
+                const value = parseFloat(input.value);
+                const feedback = document.getElementById(feedbackId);
+                
+                if (isNaN(value) || value < min || value > max) {
+                    input.classList.add('is-invalid');
+                    feedback.style.display = 'block';
+                    feedback.textContent = `Please enter a value between ${min} and ${max}`;
+                    return false;
+                } else {
+                    input.classList.remove('is-invalid');
+                    feedback.style.display = 'none';
+                    return true;
+                }
+            }
+
+            // Sync slider and input values
+            function syncSliderInput(sliderId, inputId) {
+                const slider = document.getElementById(sliderId);
+                const input = document.getElementById(inputId);
+                
+                slider.addEventListener('input', function() {
+                    input.value = this.value;
+                    validateInput(input, parseFloat(this.min), parseFloat(this.max), `${inputId}-feedback`);
+                });
+                
+                input.addEventListener('input', function() {
+                    slider.value = this.value;
+                    validateInput(input, parseFloat(slider.min), parseFloat(slider.max), `${inputId}-feedback`);
+                });
+            }
+
+            // Initialize sliders
+            syncSliderInput('temperatureSlider', 'temperature');
+            syncSliderInput('humiditySlider', 'humidity');
+            syncSliderInput('rainfallSlider', 'rainfall');
+            syncSliderInput('windSlider', 'wind_speed');
+            syncSliderInput('organicSlider', 'organic_matter');
+
+            // Function to show error message
+            function showError(message) {
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'alert alert-danger mt-3 animate__animated animate__fadeIn';
+                errorDiv.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <div>
+                            <strong>Error:</strong> ${message}
+                            <div class="mt-2">
+                                <small>Using fallback weather data for prediction.</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                const areaSelector = document.querySelector('.area-selector');
+                const existingError = areaSelector.querySelector('.alert-danger');
+                if (existingError) {
+                    existingError.remove();
+                }
+                
+                areaSelector.appendChild(errorDiv);
+                
+                // Remove error message after 5 seconds
+                setTimeout(() => errorDiv.remove(), 5000);
+            }
+
+            // Function to show loading state
+            function showLoading() {
+                const loadingDiv = document.createElement('div');
+                loadingDiv.className = 'alert alert-info mt-3 animate__animated animate__fadeIn';
+                loadingDiv.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <div class="spinner-border spinner-border-sm me-2" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <div>Fetching weather data...</div>
+                    </div>
+                `;
+                
+                const areaSelector = document.querySelector('.area-selector');
+                const existingLoading = areaSelector.querySelector('.alert-info');
+                if (existingLoading) {
+                    existingLoading.remove();
+                }
+                
+                areaSelector.appendChild(loadingDiv);
+            }
+
+            // Function to hide loading state
+            function hideLoading() {
+                const loadingDiv = document.querySelector('.area-selector .alert-info');
+                if (loadingDiv) {
+                    loadingDiv.remove();
+                }
+            }
+
+            // Function to show success message
+            function showSuccess(message) {
+                const successDiv = document.createElement('div');
+                successDiv.className = 'alert alert-success mt-3';
+                successDiv.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}`;
+                
+                const areaSelector = document.querySelector('.area-selector');
+                const existingSuccess = areaSelector.querySelector('.alert-success');
+                if (existingSuccess) {
+                    existingSuccess.remove();
+                }
+                
+                areaSelector.appendChild(successDiv);
+                
+                // Remove success message after 3 seconds
+                setTimeout(() => successDiv.remove(), 3000);
+            }
+
+            // Update the event listeners for the select elements
+            const areaSelect = document.getElementById('area');
+            const regionSelect = document.getElementById('region');
+            const countrySelect = document.getElementById('country');
+
+            function checkAndFetchData() {
+                if (areaSelect.value && regionSelect.value && countrySelect.value) {
+                    fetchWeatherData();
+                }
+            }
+
+            // Add event listeners to select elements
+            [areaSelect, regionSelect, countrySelect].forEach(select => {
+                select.addEventListener('change', checkAndFetchData);
+            });
+
+            async function fetchWeatherData() {
+                const area = areaSelect.value;
+                const region = regionSelect.value;
+                const country = countrySelect.value;
+
+                if (!area || !region || !country) {
+                    showError('Please select area, region, and country');
+                    return;
+                }
+
+                try {
+                    showLoading();
+                    const response = await fetch('/fetch-weather', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ area, region, country })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        updateFormWithWeatherData(data);
+                        showSuccess('Weather data fetched successfully!');
+                    } else {
+                        showError(data.error || 'Failed to fetch weather data');
+                        // Use fallback data
+                        updateFormWithWeatherData(generateFallbackData(area, country));
+                    }
+                } catch (error) {
+                    showError('An error occurred while fetching weather data');
+                    console.error('Error:', error);
+                    // Use fallback data
+                    updateFormWithWeatherData(generateFallbackData(area, country));
+                } finally {
+                    hideLoading();
+                }
+            }
+
+            function generateFallbackData(area, country) {
+                return {
+                    temperature: Math.round(Math.random() * 15 + 15),
+                    humidity: Math.round(Math.random() * 40 + 40),
+                    wind_speed: Math.round(Math.random() * 20),
+                    rainfall: Math.round(Math.random() * 10),
+                    pressure: Math.round(Math.random() * 100 + 950),
+                    clouds: Math.round(Math.random() * 100),
+                    weather_description: "Partly cloudy with a chance of rain",
+                    location: {
+                        name: area,
+                        country: country
+                    }
+                };
+            }
+
+            function updateFormWithWeatherData(data) {
+                // Update form fields with weather data (integer values only)
+                document.getElementById('temperature').value = Math.round(data.temperature);
+                document.getElementById('temperatureSlider').value = Math.round(data.temperature);
+                
+                document.getElementById('humidity').value = Math.round(data.humidity);
+                document.getElementById('humiditySlider').value = Math.round(data.humidity);
+                
+                document.getElementById('wind_speed').value = Math.round(data.wind_speed);
+                document.getElementById('windSlider').value = Math.round(data.wind_speed);
+                
+                document.getElementById('rainfall').value = Math.round(data.rainfall);
+                document.getElementById('rainfallSlider').value = Math.round(data.rainfall);
+                
+                document.getElementById('pressure').value = Math.round(data.pressure);
+                document.getElementById('clouds').value = Math.round(data.clouds);
+                
+                // Update location display
+                const locationDisplay = document.getElementById('locationDisplay');
+                if (locationDisplay) {
+                    locationDisplay.textContent = `${data.location.name}, ${data.location.country}`;
+                    locationDisplay.style.display = 'block';
+                }
+
+                // Update weather description
+                const weatherDesc = document.getElementById('weatherDescription');
+                if (weatherDesc) {
+                    weatherDesc.textContent = data.weather_description;
+                    weatherDesc.style.display = 'block';
+                }
+
+                // Trigger input events to update any dependent calculations
+                ['temperature', 'humidity', 'wind_speed', 'rainfall', 'pressure', 'clouds'].forEach(field => {
+                    const input = document.getElementById(field);
+                    if (input) {
+                        input.dispatchEvent(new Event('input'));
+                    }
+                });
+            }
+
+            document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Validate all inputs
+                const isValid = [
+                    validateInput(document.getElementById('temperature'), -50, 50, 'temperature-feedback'),
+                    validateInput(document.getElementById('humidity'), 0, 100, 'humidity-feedback'),
+                    validateInput(document.getElementById('rainfall'), 0, 1000, 'rainfall-feedback'),
+                    validateInput(document.getElementById('wind_speed'), 0, 200, 'wind-feedback'),
+                    validateInput(document.getElementById('organic_matter'), 0, 100, 'organic-feedback')
+                ].every(valid => valid);
+
+                if (!isValid) {
+                    return;
+                }
+                
+                const formData = {
+                    temperature: parseFloat(document.getElementById('temperature').value),
+                    humidity: parseFloat(document.getElementById('humidity').value),
+                    rainfall: parseFloat(document.getElementById('rainfall').value),
+                    wind_speed: parseFloat(document.getElementById('wind_speed').value),
+                    organic_matter: parseFloat(document.getElementById('organic_matter').value)
+                };
+
+                // Show loading spinner
+                document.querySelector('.loading').style.display = 'block';
+                document.getElementById('predictionResult').style.display = 'none';
+
+                try {
+                    const response = await fetch('/predict', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        // Hide loading spinner
+                        document.querySelector('.loading').style.display = 'none';
+                        
+                        // Update soil moisture prediction
+                        document.getElementById('predictedMoisture').textContent = 
+                            `${data.predicted_soil_moisture.toFixed(1)}%`;
+                        
+                        // Update irrigation status
+                        const statusDiv = document.getElementById('irrigationStatus');
+                        statusDiv.className = 'irrigation-status';
+                        
+                        let statusIcon = statusDiv.querySelector('.status-icon i');
+                        let statusTimer = statusDiv.querySelector('.status-timer span');
+                        
+                        switch(data.irrigation_schedule.class) {
+                            case 0:
+                                statusDiv.classList.add('no-irrigation');
+                                statusIcon.className = 'fas fa-check-circle';
+                                statusTimer.textContent = 'Next check: 24 hours';
+                                break;
+                            case 1:
+                                statusDiv.classList.add('soon-irrigation');
+                                statusIcon.className = 'fas fa-clock';
+                                statusTimer.textContent = 'Next irrigation window: 12 hours';
+                                break;
+                            case 2:
+                                statusDiv.classList.add('immediate-irrigation');
+                                statusIcon.className = 'fas fa-exclamation-triangle';
+                                statusTimer.textContent = 'Urgent: Immediate action required';
+                                break;
+                        }
+                        
+                        document.getElementById('irrigationLabel').textContent = 
+                            data.irrigation_schedule.label;
+                        document.getElementById('irrigationDescription').textContent = 
+                            data.irrigation_schedule.description;
+                        document.getElementById('irrigationRecommendation').textContent = 
+                            data.irrigation_schedule.recommendation;
+                        
+                        // Update plots
+                        document.getElementById('regressionPlot').src = 
+                            `data:image/png;base64,${data.regression_plot}`;
+                        document.getElementById('gaugePlot').src = 
+                            `data:image/png;base64,${data.gauge_plot}`;
+                        document.getElementById('featurePlot').src = 
+                            `data:image/png;base64,${data.feature_plot}`;
+                        document.getElementById('trendPlot').src = 
+                            `data:image/png;base64,${data.trend_plot}`;
+                        
+                        // Show results with animation
+                        document.getElementById('predictionResult').style.display = 'block';
+                        document.getElementById('predictionResult').classList.add('animate__animated', 'animate__fadeIn');
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                } catch (error) {
+                    alert('An error occurred while making the prediction.');
+                    console.error('Error:', error);
+                } finally {
+                    document.querySelector('.loading').style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html> 
